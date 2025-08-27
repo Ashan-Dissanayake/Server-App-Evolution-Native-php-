@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script>
+      window.addEventListener("load", initialize);
+
+      var employees;
+      var genders;
+      var opdata;
+
+      function initialize() {
+        employees = get("http://127.0.0.1/PHPApp%20-%20Java%20EE/PHPAppV1/employees");
+        genders = get("http://127.0.0.1/PHPApp%20-%20Java%20EE/PHPAppV5/genders");
+        // alert(JSON.stringify(employees));
+        loadForm();
+        loadView();
+      }
+
+      function loadView() {
+        fillTable();
+      }
+
+      function loadForm() {
+            for (i in genders) {
+                var op = document.createElement("option");
+                op.setAttribute("value", JSON.stringify(genders[i]));
+                var opdata = document.createTextNode(genders[i].name);
+                op.appendChild(opdata);
+                cmbGender.appendChild(op);
+            }
+
+        }
+
+      function fillTable() {
+        for (i in employees) {
+          var tr = document.createElement("tr");
+
+          tr.setAttribute("value", JSON.stringify(employees[i]));
+
+          var tdName = document.createTextNode(employees[i].name);
+          var tdNic = document.createTextNode(employees[i].nic);
+          var tdGender = document.createTextNode(employees[i].gender);
+
+          var nameTd = document.createElement("td");
+          var nicTd = document.createElement("td");
+          var genderTd = document.createElement("td");
+
+          nameTd.appendChild(tdName);
+          nicTd.appendChild(tdNic);
+          genderTd.appendChild(tdGender);
+
+          tr.appendChild(nameTd);
+          tr.appendChild(nicTd);
+          tr.appendChild(genderTd);
+
+          tblMain.appendChild(tr);
+        }
+      }
+
+      function get(url) {
+        var ajax = new XMLHttpRequest();
+        ajax.open("GET", url, false);
+        ajax.send();
+        var objects = JSON.parse(ajax.responseText);
+        return objects;
+      }
+    </script>
+  </head>
+
+  <body>
+    
+    <h1>Employee Detail Manager</h1>
+
+    <h3>============================View============================</h3>
+
+    <table id="tblMain" border="1">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>NIC</th>
+          <th>Gender</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h3>============================Form============================</h3>
+    <form method="post" action="./router.php">
+      Name : <input type="text" id="txtName" size="20" /><br /><br />
+      Nic : <input type="text" id="txtNic" size="20" /><br /><br />
+      Gender :
+      <select id="cmbGender">
+        <option disabled selected hidden>Select a Gender</option></select
+      ><br /><br />
+      <button id="btnDelete">Delete</button>
+      <button id="btnUpdate">Update</button>
+      <button id="btnClear">Clear</button>
+      <button id="btnAdd">Add</button>
+    </form>
+  </body>
+</html>

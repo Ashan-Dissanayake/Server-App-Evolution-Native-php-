@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script>
+      window.addEventListener('load', initialize)
+
+      function Employee(name, nic, gender) {
+        this.name, this, nic, this.gender
+      }
+
+      var employees
+      var genders
+      var opdata
+      var baseurl = 'http://127.0.0.1/javaee/lesson3/ss/php/'
+
+      function initialize() {
+        btnAdd.addEventListener('click', btnAddMC)
+
+        genders = get(baseurl + 'v7/genders')
+        employees = get(baseurl + 'v7/employees')
+        loadForm()
+        loadView()
+      }
+
+      function loadView() {
+        fillTable()
+      }
+
+      function loadForm() {
+        for (i in genders) {
+          var op = document.createElement('option')
+          op.setAttribute('value', JSON.stringify(genders[i]))
+          var opdata = document.createTextNode(genders[i].name)
+          op.appendChild(opdata)
+          cmbGender.appendChild(op)
+        }
+      }
+
+      function fillTable() {
+        document.getElementById('tblMain').innerHTML = ''
+        for (i in employees) {
+          var tr = document.createElement('tr')
+
+          tr.setAttribute('value', JSON.stringify(employees[i]))
+
+          var tdName = document.createTextNode(employees[i].name)
+          var tdNic = document.createTextNode(employees[i].nic)
+          var tdGender = document.createTextNode(employees[i].gender.name)
+
+          var nameTd = document.createElement('td')
+          var nicTd = document.createElement('td')
+          var genderTd = document.createElement('td')
+
+          nameTd.appendChild(tdName)
+          nicTd.appendChild(tdNic)
+          genderTd.appendChild(tdGender)
+
+          tr.appendChild(nameTd)
+          tr.appendChild(nicTd)
+          tr.appendChild(genderTd)
+
+          tblMain.appendChild(tr)
+        }
+      }
+
+      function get(url) {
+        var ajax = new XMLHttpRequest()
+        ajax.open('GET', url, false)
+        ajax.send()
+        var objects = JSON.parse(ajax.responseText)
+        sereverResponse.innerHTML =
+          '(' + ajax.status + ')</br>' + ajax.responseText
+        return objects
+      }
+
+      function post(url, data) {
+        var ajax = new XMLHttpRequest()
+        ajax.open('POST', url, false)
+        ajax.setRequestHeader(
+          'Content-type',
+          'application/x-www-form-urlencoded',
+        )
+        ajax.send(data)
+        sereverResponse.innerHTML =
+          '(' + ajax.status + ')</br>' + ajax.responseText
+        return ajax.responseText
+      }
+
+      function btnAddMC() {
+        employee = new Employee()
+        var name = txtName.value
+        var nic = txtNic.value
+        var gender = JSON.parse(cmbGender.value)
+
+        employee.name = name
+        employee.nic = nic
+        employee.gender = gender
+
+        var qry = 'employee=' + JSON.stringify(employee)
+        var result = post(baseurl + 'v7/employees', qry)
+        if (result == 1) {
+          window.alert('Successfully Saved')
+          loadForm()
+          employees = get(baseurl + 'v7/employees')
+          loadView()
+        } else window.alert('Failed to Saved As \n\n' + result)
+      }
+    </script>
+  </head>
+
+  <body>
+    <h1>Employee Detail Manager</h1>
+
+    <h3>============================View============================</h3>
+
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>NIC</th>
+          <th>Gender</th>
+        </tr>
+      </thead>
+      <tbody id="tblMain"></tbody>
+    </table>
+
+    <h3>============================Form============================</h3>
+    <form method="post" onsubmit="return false">
+      Name :
+      <input type="text" id="txtName" size="20" />
+      <br />
+      <br />
+      Nic :
+      <input type="text" id="txtNic" size="20" />
+      <br />
+      <br />
+      Gender :
+      <select id="cmbGender">
+        <option disabled selected hidden>Select a Gender</option>
+      </select>
+      <br />
+      <br />
+
+      <button id="btnDelete">Delete</button>
+      <button id="btnUpdate">Update</button>
+      <button id="btnClear">Clear</button>
+      <button type="button" id="btnAdd">Add</button>
+    </form>
+    <div id="divDeveloper" style="margin-top: 50px;">
+      <h1>Server Response</h1>
+      <div id="sereverResponse"></div>
+    </div>
+  </body>
+</html>
